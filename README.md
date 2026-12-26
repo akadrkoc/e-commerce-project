@@ -1,110 +1,132 @@
 # Coffeein
 
-A minimal coffee shop built with Next.js, Tailwind CSS, Prisma, and Stripe.
+[![CI](https://github.com/akadrkoc/e-commerce-project/actions/workflows/ci.yml/badge.svg)](https://github.com/akadrkoc/e-commerce-project/actions/workflows/ci.yml)
 
-## Tech Stack
+A minimal coffee shop built with Next.js, Prisma and Stripe. Live at [coffee-in.vercel.app](https://coffee-in.vercel.app).
 
-- **Framework:** Next.js (App Router)
-- **Styling:** Tailwind CSS
-- **Database:** PostgreSQL (Supabase)
-- **ORM:** Prisma
-- **Payments:** Stripe (test mode)
-- **Deployment:** Vercel
+This is a portfolio demo: payments run in Stripe test mode and nothing is shipped.
 
 ## Features
 
 - Product listing and detail pages
-- Shopping cart (add, remove, update quantity)
-- Checkout with shipping form
-- Stripe test mode payments
-- Responsive, minimal UI
-- Loading states and skeleton screens
+- Cart that survives a refresh and reports price or availability changes
+- Checkout with prices calculated on the server
+- Orders confirmed by signed Stripe webhooks
+- Responsive and keyboard accessible, with loading, empty and error states
 
-## Getting Started
+## Tech stack
 
-### 1. Clone the repo
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, PostgreSQL (Supabase), Prisma 7, Stripe Checkout, Zod, Vitest, Playwright. Hosted on Vercel.
+
+## How checkout works
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant A as Next.js API
+    participant D as PostgreSQL
+    participant S as Stripe
+    B->>A: product ids, quantities, address, idempotency key
+    A->>D: read prices, create PENDING order
+    A->>S: create payment session
+    A-->>B: payment page URL
+    B->>S: pay
+    S->>A: signed webhook
+    A->>D: PENDING → PAID, once
+    B->>A: confirmation page reads the order
+```
+
+### Design decisions
+
+- **The browser never sends prices.** It sends the total the customer saw, only so the server can say "the price changed" instead of charging a different amount.
+- **Money is stored as integer cents**, which avoids floating point rounding.
+- **Retries are safe.** Each attempt has an idempotency key with a unique constraint, and webhook events are recorded in the same transaction as the order update.
+- **The redirect proves nothing.** The confirmation page shows the order's stored state and asks Stripe directly if the webhook is late.
+- **Rate limits live in PostgreSQL**, because serverless instances share no memory and another service would be excessive here.
+- **Every page is rendered per request**, because the Content-Security-Policy uses a nonce. A 60-second cache for product listings keeps database load low.
+
+More in [SECURITY.md](SECURITY.md), the [security audit](docs/SECURITY_AUDIT.md) and the [QA report](docs/QA_REPORT.md).
+
+## Local setup
+
+Requires Node.js 24 and PostgreSQL.
 
 ```bash
 git clone https://github.com/akadrkoc/e-commerce-project.git
 cd e-commerce-project
-```
-
-### 2. Install dependencies
-
-```bash
 npm install
-```
-
-### 3. Set up environment variables
-
-Copy `.env.example` to `.env` and fill in your values:
-
-```bash
-cp .env.example .env
-```
-
-You need:
-- **Supabase** project connection string (Session pooler)
-- **Stripe** test mode API keys
-
-### 4. Set up the database
-
-```bash
+cp .env.example .env        # then fill in the values
 npx prisma migrate deploy
 npx prisma generate
-npx tsx prisma/seed.ts
-```
-
-### 5. Run the dev server
-
-```bash
+npm run seed
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+To receive webhooks locally, run `stripe listen --forward-to localhost:3000/api/webhooks/stripe` and copy the printed secret to `STRIPE_WEBHOOK_SECRET`.
+
+### Environment variables
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `DATABASE_URL` | yes | PostgreSQL connection string |
+| `DATABASE_CA_CERT` | recommended | Database CA certificate; enables identity verification |
+| `STRIPE_SECRET_KEY` | yes | Stripe **test** key; live keys are refused |
+| `STRIPE_WEBHOOK_SECRET` | yes | Signing secret of the webhook endpoint |
+| `APP_URL` | outside Vercel | Public origin for redirects and metadata |
+
+All of them are server-only. The build needs none.
+
+## Tests
+
+```bash
+npm run test:unit
+npm run test:integration    # needs PostgreSQL
+npm run build && npx playwright install chromium && npm run test:e2e
+npm run lint && npm run typecheck
+```
+
+Integration and browser tests use the databases `coffeein_test` and `coffeein_e2e` on localhost with user and password `postgres`, and create them if needed. Set `TEST_DATABASE_URL` and `E2E_DATABASE_URL` to change that. **They delete all data in these databases**, so they refuse any that is not local or lacks "test" or "e2e" in its name. Stripe is replaced by a local fake.
 
 ## Deployment
 
-### Vercel
+Migrations do not run automatically. For each release:
 
-1. Push your code to GitHub
-2. Import the repo on [Vercel](https://vercel.com)
-3. Add environment variables in Vercel dashboard:
-   - `DATABASE_URL`
-   - `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`
-   - `STRIPE_SECRET_KEY`
-4. Deploy
+1. Set the environment variables in Vercel.
+2. Run `npx prisma migrate deploy` against the production database (Supabase session pooler, port 5432).
+3. Deploy the code.
 
-### Database
+In Stripe, add a webhook endpoint for `https://<domain>/api/webhooks/stripe` with these events: `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`.
 
-Use the **Session pooler** connection string from Supabase (port 5432) for migrations, and **Transaction pooler** (port 6543) for the app runtime if needed.
+Give preview deployments their own database, otherwise they write to production.
 
-## Project Structure
+## Project structure
 
 ```
 src/
-  app/
-    page.tsx              # Homepage
-    products/
-      page.tsx            # Product listing
-      [id]/page.tsx       # Product detail
-      loading.tsx         # Skeleton loader
-    cart/page.tsx          # Shopping cart
-    checkout/
-      page.tsx            # Checkout + shipping form
-      success/page.tsx    # Order confirmation
-    api/checkout/route.ts # Stripe API route
-  components/
-    Navbar.tsx
-    Footer.tsx
-    ProductCard.tsx
-    AddToCartButton.tsx
-  context/
-    CartContext.tsx        # Cart state management
-  lib/
-    prisma.ts             # Prisma client
-    stripe.ts             # Stripe client
-prisma/
-  schema.prisma           # Database schema
-  seed.ts                 # Seed data
+  app/                 Pages and API routes
+    api/checkout       Creates orders and payment sessions
+    api/cart/quote     Current prices for a stored cart
+    api/webhooks/stripe
+  components/          UI
+  context/             Cart state for React
+  lib/                 Domain logic: orders, catalog, validation, rate limits
+  proxy.ts             Content-Security-Policy
+prisma/                Schema, migrations, seed data
+tests/                 Integration and browser tests, fake Stripe server
 ```
+
+## Known limitations
+
+- No stock levels: products are either available or not.
+- No accounts, order history, emails, refunds or admin interface.
+- US dollars only, free shipping, no taxes.
+- The first visitor after a quiet period may see an outdated listing. Product pages and checkout are always current.
+- Errors are logged as JSON but not sent to an alerting service.
+
+## Possible next steps
+
+1. Drop the unused `Product.price` column once this release is stable.
+2. Delete personal data from old orders automatically.
+3. Add stock levels with atomic reservation.
+4. Use readable product URLs, redirecting the current ones.
+5. Upgrade to Prisma 8.

@@ -1,33 +1,85 @@
-"use client";
+import type { Metadata } from "next";
+import ClearCart from "@/components/ClearCart";
+import Message from "@/components/Message";
+import { formatCents } from "@/lib/money";
+import { getOrderBySession } from "@/lib/orders";
 
-import Link from "next/link";
-import { useCart } from "@/context/CartContext";
-import { useEffect } from "react";
+export const metadata: Metadata = {
+  title: "Order status",
+  robots: { index: false },
+};
 
-export default function SuccessPage() {
-  const { clearCart } = useCart();
+interface Props {
+  searchParams: Promise<{ session_id?: string | string[] }>;
+}
 
-  useEffect(() => {
-    clearCart();
-  }, [clearCart]);
+export default async function SuccessPage({ searchParams }: Props) {
+  const { session_id: sessionId } = await searchParams;
+  const order =
+    typeof sessionId === "string" && /^cs_test_\w{1,200}$/.test(sessionId)
+      ? await getOrderBySession(sessionId)
+      : null;
+
+  if (!order) {
+    return (
+      <Message title="Order not found">
+        We couldn&apos;t find an order for this link.
+      </Message>
+    );
+  }
+
+  if (order.status === "PENDING") {
+    return (
+      <Message
+        title="Payment not confirmed yet"
+        icon="…"
+        link={{
+          href: `/checkout/success?session_id=${sessionId}`,
+          label: "Check again",
+        }}
+      >
+        We are waiting for Stripe to confirm your payment. Your cart is kept
+        until then.
+      </Message>
+    );
+  }
+
+  if (order.status !== "PAID") {
+    return (
+      <Message
+        title="Payment not completed"
+        link={{ href: "/cart", label: "Return to Cart" }}
+      >
+        This order was not paid and you have not been charged.
+      </Message>
+    );
+  }
 
   return (
-    <section className="mx-auto flex max-w-6xl flex-col items-center px-6 py-32 text-center">
-      <div className="flex h-20 w-20 items-center justify-center rounded-full bg-green-100">
-        <span className="text-3xl">&#10003;</span>
-      </div>
-      <h1 className="mt-6 text-3xl font-bold tracking-tight">
-        Order confirmed!
-      </h1>
-      <p className="mt-3 text-zinc-500">
-        Thank you for your purchase. Your coffee is on its way.
-      </p>
-      <Link
-        href="/products"
-        className="mt-8 rounded-full bg-black px-8 py-3 text-sm font-medium text-white transition-colors hover:bg-zinc-800"
-      >
-        Continue Shopping
-      </Link>
-    </section>
+    <Message
+      title="Order confirmed!"
+      icon="✓"
+      iconClassName="bg-green-100"
+      link={{ href: "/products", label: "Continue Shopping" }}
+    >
+      <ClearCart orderId={order.id} />
+      <p>Thank you! Your test payment was received.</p>
+      <p>This is a portfolio demo, so nothing will be shipped.</p>
+      <ul className="mt-8 space-y-2 text-left text-sm text-zinc-600">
+        {order.items.map((item) => (
+          <li key={item.id} className="flex justify-between gap-12">
+            <span>
+              {item.name} x {item.quantity}
+            </span>
+            <span>{formatCents(item.unitPriceCents * item.quantity)}</span>
+          </li>
+        ))}
+        <li className="flex justify-between gap-12 border-t border-zinc-200 pt-2 font-semibold text-black">
+          <span>Total</span>
+          <span>{formatCents(order.totalCents)}</span>
+        </li>
+      </ul>
+      <p className="mt-4 text-sm">Order reference: {order.id}</p>
+    </Message>
   );
 }

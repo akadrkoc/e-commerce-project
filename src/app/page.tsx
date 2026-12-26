@@ -1,11 +1,9 @@
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
+import { listProducts } from "@/lib/catalog";
 import ProductCard from "@/components/ProductCard";
 
-export const dynamic = "force-dynamic";
-
 export default async function Home() {
-  const featuredProducts = await prisma.product.findMany({ take: 3 });
+  const featuredProducts = (await listProducts()).slice(0, 3);
 
   return (
     <>

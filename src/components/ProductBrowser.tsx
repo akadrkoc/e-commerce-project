@@ -25,7 +25,9 @@ export default function ProductBrowser({ products }: { products: CardProduct[] }
   }, [filters.q]);
 
   function apply(change: Partial<Filters>) {
-    const query = toQuery({ ...filters, ...change });
+    // Not the rendered filters: those lag behind when changes follow quickly.
+    const current = parseFilters(new URLSearchParams(window.location.search));
+    const query = toQuery({ ...current, ...change });
     window.history.pushState(null, "", `/products${query}`);
   }
 

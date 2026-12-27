@@ -78,7 +78,7 @@ Supabase serves the `public` schema through a REST API protected by row level se
 - **Secrets:** gitleaks 8.30.1 found nothing in the full Git history. The browser bundle contains no secret names or values.
 - **SQL injection:** all queries are parameterized; the only raw query uses bound parameters.
 - **XSS:** React escapes output. The one use of `dangerouslySetInnerHTML` (structured data) escapes `<`.
-- **CSRF:** there are no cookies, and the JSON content type requirement forces a CORS preflight that is not granted.
+- **CSRF:** no cookie carries any authority (the only one stores the color theme), and the JSON content type requirement forces a CORS preflight that is not granted.
 - **SSRF:** the image optimizer accepts only `images.unsplash.com/photo-*`.
 
 ## Not applicable

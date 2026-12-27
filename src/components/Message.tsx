@@ -13,7 +13,7 @@ export default function Message({
   title,
   children,
   icon,
-  iconClassName = "bg-zinc-100",
+  iconClassName = "bg-surface",
   link = { href: "/products", label: "Browse Products" },
 }: Props) {
   return (
@@ -26,11 +26,11 @@ export default function Message({
           {icon}
         </div>
       )}
-      <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
-      <div className="mt-3 text-zinc-500">{children}</div>
+      <h1 className="font-heading text-4xl">{title}</h1>
+      <div className="mt-3 text-muted">{children}</div>
       <Link
         href={link.href}
-        className="mt-8 rounded-full bg-black px-8 py-3 text-sm font-medium text-white transition-colors hover:bg-zinc-800"
+        className="btn-primary mt-8"
       >
         {link.label}
       </Link>

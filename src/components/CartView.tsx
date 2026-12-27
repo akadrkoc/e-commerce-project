@@ -27,23 +27,23 @@ export default function CartView() {
   if (items.length === 0) {
     return (
       <section className="mx-auto flex max-w-6xl flex-col items-center px-6 py-32 text-center">
-        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-zinc-100">
+        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-surface">
           <span aria-hidden="true" className="text-3xl">&#9749;</span>
         </div>
         <h1
           id="cart-heading"
           tabIndex={-1}
-          className="mt-6 text-3xl font-bold tracking-tight outline-none"
+          className="mt-6 font-heading text-4xl outline-none"
         >
           Your cart is empty
         </h1>
-        <p className="mt-3 text-zinc-500">
+        <p className="mt-3 text-muted">
           Looks like you haven&apos;t added anything yet.
         </p>
         <CartSync />
         <Link
           href="/products"
-          className="mt-8 rounded-full bg-black px-8 py-3 text-sm font-medium text-white transition-colors hover:bg-zinc-800"
+          className="btn-primary mt-8"
         >
           Browse Products
         </Link>
@@ -56,11 +56,11 @@ export default function CartView() {
       <h1
         id="cart-heading"
         tabIndex={-1}
-        className="text-3xl font-bold tracking-tight outline-none"
+        className="font-heading text-4xl outline-none"
       >
         Shopping Cart
       </h1>
-      <p role="status" className="mt-1 text-sm text-zinc-500">
+      <p role="status" className="mt-1 text-sm text-muted">
         {totalItems} {totalItems === 1 ? "item" : "items"}
       </p>
       <CartSync />
@@ -69,10 +69,10 @@ export default function CartView() {
         {items.map((item) => (
           <li
             key={item.id}
-            className="rounded-2xl border border-zinc-100 p-5"
+            className="rounded-card border border-line p-5"
           >
             <div className="flex items-start gap-4">
-              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-zinc-100">
+              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-field bg-surface">
                 <ProductImage
                   src={item.image}
                   alt=""
@@ -85,7 +85,7 @@ export default function CartView() {
               <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <h2 className="font-medium">{item.name}</h2>
-                  <p className="mt-0.5 text-sm text-zinc-500">
+                  <p className="mt-0.5 text-sm text-muted">
                     {formatCents(item.priceCents)} each
                   </p>
                 </div>
@@ -97,7 +97,7 @@ export default function CartView() {
             </div>
 
             {/* Actions */}
-            <div className="mt-4 flex items-center justify-between border-t border-zinc-50 pt-4">
+            <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
               <div className="flex items-center gap-3">
                 <button
                   type="button"
@@ -111,7 +111,7 @@ export default function CartView() {
                       ? `Remove last ${item.name}`
                       : `Decrease quantity of ${item.name}`
                   }
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-zinc-200 text-sm transition-colors hover:bg-zinc-100"
+                  className="flex h-11 w-11 items-center justify-center rounded-button border border-control transition-colors hover:border-accent hover:text-accent"
                 >
                   &minus;
                 </button>
@@ -123,7 +123,7 @@ export default function CartView() {
                   onClick={() => updateQuantity(item.id, item.quantity + 1)}
                   disabled={item.quantity >= MAX_QUANTITY}
                   aria-label={`Increase quantity of ${item.name}`}
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-zinc-200 text-sm transition-colors hover:bg-zinc-100 disabled:opacity-50"
+                  className="flex h-11 w-11 items-center justify-center rounded-button border border-control transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
                 >
                   +
                 </button>
@@ -133,7 +133,7 @@ export default function CartView() {
                 type="button"
                 onClick={() => remove(item.id)}
                 aria-label={`Remove ${item.name}`}
-                className="py-1 text-sm text-zinc-500 transition-colors hover:text-red-600"
+                className="min-h-11 px-2 text-sm text-muted transition-colors hover:text-danger"
               >
                 Remove
               </button>
@@ -143,23 +143,23 @@ export default function CartView() {
       </ul>
 
       {/* Summary */}
-      <div className="mt-10 rounded-2xl bg-zinc-50 p-6">
+      <div className="mt-10 rounded-card bg-surface p-6">
         <div className="flex items-center justify-between">
-          <p className="text-zinc-600">Subtotal</p>
+          <p className="text-muted">Subtotal</p>
           <p className="font-medium">{formatCents(totalCents)}</p>
         </div>
         <div className="mt-2 flex items-center justify-between">
-          <p className="text-zinc-600">Shipping</p>
+          <p className="text-muted">Shipping</p>
           <p className="font-medium">Free</p>
         </div>
-        <div className="mt-4 flex items-center justify-between border-t border-zinc-200 pt-4">
+        <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
           <p className="text-lg font-semibold">Total</p>
           <p className="text-xl font-bold">{formatCents(totalCents)}</p>
         </div>
 
         <Link
           href="/checkout"
-          className="mt-6 block w-full rounded-full bg-black py-3 text-center text-sm font-medium text-white transition-colors hover:bg-zinc-800"
+          className="btn-primary mt-6 w-full"
         >
           Proceed to Checkout
         </Link>

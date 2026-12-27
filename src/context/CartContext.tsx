@@ -27,7 +27,7 @@ interface CartContextType {
   ready: boolean;
   /** Explains changes the server made to the cart. */
   notice: string;
-  addItem: (product: Omit<CartItem, "quantity">) => void;
+  addItem: (product: Omit<CartItem, "quantity">, quantity?: number) => void;
   removeItem: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
@@ -46,14 +46,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const ready = useSyncExternalStore(noSubscription, () => true, () => false);
   const [notice, setNotice] = useState("");
 
-  const addItem = useCallback((product: Omit<CartItem, "quantity">) => {
+  const addItem = useCallback((product: Omit<CartItem, "quantity">, added = 1) => {
     updateCart((prev) => {
       const existing = prev.find((item) => item.id === product.id);
       if (!existing) {
         if (prev.length >= MAX_CART_LINES) return prev;
-        return [...prev, { ...product, quantity: 1 }];
+        return [...prev, { ...product, quantity: Math.min(added, MAX_QUANTITY) }];
       }
-      const quantity = Math.min(existing.quantity + 1, MAX_QUANTITY);
+      const quantity = Math.min(existing.quantity + added, MAX_QUANTITY);
       return prev.map((item) =>
         item.id === product.id ? { ...item, ...product, quantity } : item
       );

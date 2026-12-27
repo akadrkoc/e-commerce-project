@@ -9,7 +9,7 @@ const products = [
     description:
       "Bright and fruity with notes of blueberry, lemon, and dark chocolate. A classic single-origin from the birthplace of coffee.",
     priceCents: 1899,
-    image: "https://images.unsplash.com/photo-1611854779393-1b2da9d400fe?w=800&q=80",
+    image: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=800&q=80",
     category: "Single Origin",
   },
   {
@@ -17,7 +17,7 @@ const products = [
     description:
       "Smooth and balanced with caramel sweetness, nutty undertones, and a clean finish. Perfect for everyday brewing.",
     priceCents: 1699,
-    image: "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=800&q=80",
+    image: "https://images.unsplash.com/photo-1524350876685-274059332603?w=800&q=80",
     category: "Single Origin",
   },
   {

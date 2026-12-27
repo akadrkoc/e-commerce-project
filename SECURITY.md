@@ -10,7 +10,7 @@ Please test against a local copy, not the public deployment.
 
 ## Security model
 
-There are no accounts, sessions, cookies or admin features. The only untrusted party is the browser (and anything else that calls the API).
+There are no accounts, sessions or admin features. The only cookie stores the chosen color theme. The only untrusted party is the browser (and anything else that calls the API).
 
 | Boundary | Rule |
 |---|---|

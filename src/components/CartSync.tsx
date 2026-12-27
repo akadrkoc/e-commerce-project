@@ -30,7 +30,7 @@ export default function CartSync() {
   return (
     <div role="status">
       {notice && (
-        <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        <p className="mt-6 rounded-card border border-accent bg-surface p-4 text-sm">
           {notice}
         </p>
       )}

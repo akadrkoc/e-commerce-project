@@ -60,7 +60,7 @@ export const test = base.extend<Fixtures>({
 
 export async function addToCart(page: Page, product: Product) {
   await page.goto(`/products/${product.id}`);
-  await page.getByRole("button", { name: "Add to Cart" }).click();
+  await page.getByRole("button", { name: "Add to Cart", exact: true }).click();
   await expect(page.getByRole("button", { name: "Added!" })).toBeVisible();
 }
 

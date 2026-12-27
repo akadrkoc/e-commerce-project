@@ -1,6 +1,6 @@
 # QA report
 
-Date: 2026-12-26. Everything below ran locally on macOS with Node 24 and PostgreSQL 17. The CI workflow passes `actionlint` but has not run on GitHub yet.
+Date: 2026-12-26, production checks added 2026-12-27. Unless stated otherwise, everything below ran locally on macOS with Node 24 and PostgreSQL 17. The CI workflow (`check`, `e2e`, `security`) has since passed on GitHub, for pull request #14 and for `main` after the merge.
 
 ## Results
 
@@ -16,6 +16,21 @@ Date: 2026-12-26. Everything below ran locally on macOS with Node 24 and Postgre
 No tests are skipped. To check that the tests detect mistakes, six safeguards were removed one at a time (availability check, payment match, state transitions, price comparison, duplicate handling, payment status). The suite failed each time.
 
 The existing cart tests were kept; they now use integer cents. The existing validation tests now import the real schema instead of a copy.
+
+## Production checks
+
+Run against https://coffee-in.vercel.app with commit `3368e09`, using ordinary page requests and Stripe test mode. No load or security tests were run there.
+
+| Check | Result | Source |
+|---|---|---|
+| Main pages and all six product pages return 200, an unknown product returns 404 | pass | HTTP requests |
+| `robots.txt`, `sitemap.xml`, CSP and other security headers are present | pass | HTTP requests |
+| Database migrations | up to date | `prisma migrate status`, run by the owner |
+| Test payment for one item ($21.99) | order `PAID` with the expected item, total and currency | Read-only database query, run by the owner |
+| `checkout.session.completed` webhook | delivered with 200 and recorded | Stripe dashboard and the same query, checked by the owner |
+| Second test payment after replacing the Stripe key and database password | pass | Reported by the owner |
+
+Not tested in production: expired, failed and delayed payments. Integration tests cover them against the local Stripe fake.
 
 ## Functional problems found and fixed
 

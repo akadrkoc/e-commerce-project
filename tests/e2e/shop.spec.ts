@@ -8,7 +8,7 @@ test("buys a product from listing to confirmation", async ({ page, db }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Test Coffee 3");
   await expect(page.getByText("$10.03")).toBeVisible();
 
-  await page.getByRole("button", { name: "Add to Cart" }).click();
+  await page.getByRole("button", { name: "Add to Cart", exact: true }).click();
   await page.getByRole("link", { name: "Cart 1 item" }).click();
   await page.getByRole("button", { name: "Increase quantity" }).click();
   await expect(page.getByRole("main").getByText("2 items", { exact: true })).toBeVisible();

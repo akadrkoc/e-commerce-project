@@ -1,23 +1,26 @@
 import AxeBuilder from "@axe-core/playwright";
 import { addToCart, expect, test } from "./fixtures";
 
-const PAGES = ["/", "/products", "/products/e2e-1", "/cart", "/checkout", "/checkout/success", "/nope"];
+const PAGES = ["/", "/products", "/products?q=nothing-matches", "/products/e2e-1", "/cart", "/checkout", "/checkout/success", "/nope"];
 
-test("pages have no detectable accessibility problems or overflow", async ({ page, product }) => {
-  await addToCart(page, product);
-  for (const url of PAGES) {
-    await page.goto(url);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
-      .analyze();
-    expect(violations.map((v) => [v.id, v.nodes.map((n) => n.html)]), url).toEqual([]);
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
-    );
-    expect(overflow, `${url} scrolls sideways`).toBeLessThanOrEqual(0);
-  }
-});
+for (const theme of ["dark", "light"]) {
+  test(`${theme} pages have no detectable accessibility problems or overflow`, async ({ page, product, context, baseURL }) => {
+    await context.addCookies([{ name: "theme", value: theme, url: baseURL! }]);
+    await addToCart(page, product);
+    for (const url of PAGES) {
+      await page.goto(url);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
+        .analyze();
+      expect(violations.map((v) => [v.id, v.nodes.map((n) => n.html)]), url).toEqual([]);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      );
+      expect(overflow, `${url} scrolls sideways`).toBeLessThanOrEqual(0);
+    }
+  });
+}
 
 test("pages work under the Content-Security-Policy", async ({ page, product }) => {
   const problems: string[] = [];
@@ -63,11 +66,13 @@ test("sends security headers and a fresh nonce", async ({ request }) => {
 
 test("the main flow works with the keyboard", async ({ page, product }) => {
   await page.goto(`/products/${product.id}`);
-  const add = page.getByRole("button", { name: "Add to Cart" });
+  const add = page.getByRole("button", { name: "Add to Cart", exact: true });
   await expect(add).toBeEnabled();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Increase quantity" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(add).toBeFocused();
   await page.keyboard.press("Enter");

@@ -100,16 +100,16 @@ export default function CheckoutForm() {
   if (items.length === 0) {
     return (
       <section className="mx-auto flex max-w-6xl flex-col items-center px-6 py-32 text-center">
-        <h1 className="text-3xl font-bold tracking-tight">
+        <h1 className="font-heading text-4xl">
           Nothing to checkout
         </h1>
-        <p className="mt-3 text-zinc-500">
+        <p className="mt-3 text-muted">
           Add some items to your cart first.
         </p>
         <CartSync />
         <Link
           href="/products"
-          className="mt-8 rounded-full bg-black px-8 py-3 text-sm font-medium text-white transition-colors hover:bg-zinc-800"
+          className="btn-primary mt-8"
         >
           Browse Products
         </Link>
@@ -119,7 +119,7 @@ export default function CheckoutForm() {
 
   return (
     <section className="mx-auto max-w-2xl px-6 py-16">
-      <h1 className="text-3xl font-bold tracking-tight">Checkout</h1>
+      <h1 className="font-heading text-4xl">Checkout</h1>
       <CartSync />
 
       <form
@@ -128,8 +128,8 @@ export default function CheckoutForm() {
       >
         {/* Shipping Info */}
         <div>
-          <h2 className="text-lg font-semibold">Shipping Information</h2>
-          <p className="mt-1 text-sm text-zinc-500">All fields are required.</p>
+          <h2 className="font-heading text-2xl">Shipping Information</h2>
+          <p className="mt-1 text-sm text-muted">All fields are required.</p>
 
           <div className="mt-6 grid grid-cols-2 gap-4">
             {FIELDS.map((field) => {
@@ -141,7 +141,7 @@ export default function CheckoutForm() {
                 >
                   <label
                     htmlFor={field.id}
-                    className="block text-sm text-zinc-600"
+                    className="block text-sm text-muted"
                   >
                     {field.label}
                   </label>
@@ -155,12 +155,12 @@ export default function CheckoutForm() {
                     required
                     aria-invalid={invalid || undefined}
                     aria-describedby={invalid ? `${field.id}-error` : undefined}
-                    className="mt-1 w-full rounded-lg border border-zinc-500 px-4 py-2.5 text-sm transition-colors placeholder:text-zinc-500 focus:border-black aria-invalid:border-red-600"
+                    className="mt-1 min-h-11 w-full rounded-field border border-control px-4 py-2.5 text-sm transition-colors placeholder:text-muted focus:border-accent aria-invalid:border-danger"
                   />
                   {invalid && (
                     <p
                       id={`${field.id}-error`}
-                      className="mt-1 text-sm text-red-700"
+                      className="mt-1 text-sm text-danger"
                     >
                       Enter a valid {field.label.toLowerCase()}.
                     </p>
@@ -173,13 +173,13 @@ export default function CheckoutForm() {
 
         {/* Order Summary */}
         <div>
-          <h2 className="text-lg font-semibold">Order Summary</h2>
+          <h2 className="font-heading text-2xl">Order Summary</h2>
 
-          <div className="mt-6 rounded-2xl bg-zinc-50 p-6">
+          <div className="mt-6 rounded-card bg-surface p-6">
             <ul className="space-y-3">
               {items.map((item) => (
                 <li key={item.id} className="flex justify-between gap-4 text-sm">
-                  <span className="text-zinc-600">
+                  <span className="text-muted">
                     {item.name} x {item.quantity}
                   </span>
                   <span className="font-medium">
@@ -189,7 +189,7 @@ export default function CheckoutForm() {
               ))}
             </ul>
 
-            <div className="mt-4 flex justify-between border-t border-zinc-200 pt-4">
+            <div className="mt-4 flex justify-between border-t border-line pt-4">
               <span className="font-semibold">Total</span>
               <span className="text-lg font-bold">
                 {formatCents(totalCents)}
@@ -197,18 +197,18 @@ export default function CheckoutForm() {
             </div>
 
             <div role="alert">
-              {error && <p className="mt-4 text-sm text-red-700">{error}</p>}
+              {error && <p className="mt-4 text-sm text-danger">{error}</p>}
             </div>
 
             <button
               type="submit"
               disabled={pending}
-              className="mt-6 w-full rounded-full bg-black py-3 text-sm font-medium text-white transition-colors hover:bg-zinc-800 disabled:opacity-50"
+              className="btn-primary mt-6 w-full"
             >
               {pending ? "Redirecting to Stripe..." : "Pay with Stripe"}
             </button>
 
-            <p className="mt-4 text-center text-xs text-zinc-500">
+            <p className="mt-4 text-center text-xs text-muted">
               Test mode: no real charges will be made and nothing is shipped.
               Please do not enter a real address.
             </p>

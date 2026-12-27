@@ -8,10 +8,12 @@ This is a portfolio demo: payments run in Stripe test mode and nothing is shippe
 
 ## Features
 
-- Product listing and detail pages
+- Product listing with search, category filter and sorting, kept in the URL
+- Product pages with tasting notes, a quantity picker and related products
 - Cart that survives a refresh and reports price or availability changes
 - Checkout with prices calculated on the server
 - Orders confirmed by signed Stripe webhooks
+- Dark theme by default, with a light theme in the header
 - Responsive and keyboard accessible, with loading, empty and error states
 
 ## Tech stack

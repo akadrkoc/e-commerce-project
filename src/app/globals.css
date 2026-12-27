@@ -1,9 +1,69 @@
 @import "tailwindcss";
 
-@theme inline {
-  --font-sans: var(--font-geist);
-  --color-background: #ffffff;
-  --color-foreground: #171717;
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+/* Defaults are the dark theme; [data-theme="light"] below overrides them. */
+@theme {
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+  --font-display: var(--font-marcellus), Georgia, serif;
+
+  --color-background: #12100e;
+  --color-surface: #1c1815;
+  --color-foreground: #f2eae0;
+  --color-muted: #afa295;
+  /* Decorative hairlines. Form controls use the stronger --color-control. */
+  --color-line: #3a322b;
+  --color-control: #8a7c6f;
+  --color-accent: #d9935f;
+  --color-accent-strong: #e8a878;
+  --color-on-accent: #17100b;
+  --color-danger: #fca5a5;
+
+  --radius-button: 0.125rem;
+  --radius-field: 0.125rem;
+  --radius-card: 0rem;
+}
+
+@layer theme {
+  :root {
+    color-scheme: dark;
+  }
+
+  [data-theme="light"] {
+    --font-sans: var(--font-figtree), system-ui, sans-serif;
+    --font-display: var(--font-bricolage), "Trebuchet MS", sans-serif;
+
+    --color-background: #f3e9da;
+    --color-surface: #fbf5eb;
+    --color-foreground: #35211a;
+    --color-muted: #6e5647;
+    --color-line: #dccbb4;
+    --color-control: #8a7461;
+    --color-accent: #8a4b24;
+    --color-accent-strong: #6f3a1a;
+    --color-on-accent: #fff8ee;
+    --color-danger: #a3251b;
+
+    --radius-button: 999px;
+    --radius-field: 0.75rem;
+    --radius-card: 1.5rem;
+
+    color-scheme: light;
+  }
+}
+
+/* Marcellus has one weight; the light theme's display font needs a bold one. */
+@utility font-heading {
+  font-family: var(--font-display);
+  @apply light:font-bold light:tracking-tight;
+}
+
+@utility btn-primary {
+  @apply inline-flex min-h-12 items-center justify-center rounded-button bg-accent px-8 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-strong disabled:opacity-50;
+}
+
+@utility btn-secondary {
+  @apply inline-flex min-h-11 items-center justify-center rounded-button border border-control px-5 text-sm font-medium transition-colors hover:border-accent hover:text-accent disabled:opacity-50;
 }
 
 *,
@@ -13,8 +73,8 @@
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-foreground);
-  outline-offset: 2px;
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -27,7 +87,7 @@
 }
 
 body {
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-sans);
   background-color: var(--color-background);
   color: var(--color-foreground);
 }

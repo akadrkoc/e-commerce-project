@@ -11,6 +11,7 @@ const cardFields = {
   priceCents: true,
   image: true,
   category: true,
+  description: true,
 } as const;
 
 /**
@@ -24,7 +25,8 @@ export const listProducts = unstable_cache(
       orderBy: [{ createdAt: "desc" }, { id: "asc" }],
       select: cardFields,
     }),
-  ["products"],
+  // Bump the version when the selected fields change: entries outlive deployments.
+  ["products", "v2"],
   { revalidate: 60 }
 );
 
@@ -33,7 +35,7 @@ export const getProduct = cache(async (id: string) => {
   if (!PRODUCT_ID.test(id)) return null;
   return getPrisma().product.findFirst({
     where: { id, active: true },
-    select: { ...cardFields, description: true },
+    select: cardFields,
   });
 });
 

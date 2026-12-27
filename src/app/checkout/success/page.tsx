@@ -59,13 +59,13 @@ export default async function SuccessPage({ searchParams }: Props) {
     <Message
       title="Order confirmed!"
       icon="✓"
-      iconClassName="bg-green-100"
+      iconClassName="bg-surface text-accent"
       link={{ href: "/products", label: "Continue Shopping" }}
     >
       <ClearCart orderId={order.id} />
       <p>Thank you! Your test payment was received.</p>
       <p>This is a portfolio demo, so nothing will be shipped.</p>
-      <ul className="mt-8 space-y-2 text-left text-sm text-zinc-600">
+      <ul className="mt-8 space-y-2 text-left text-sm text-muted">
         {order.items.map((item) => (
           <li key={item.id} className="flex justify-between gap-12">
             <span>
@@ -74,7 +74,7 @@ export default async function SuccessPage({ searchParams }: Props) {
             <span>{formatCents(item.unitPriceCents * item.quantity)}</span>
           </li>
         ))}
-        <li className="flex justify-between gap-12 border-t border-zinc-200 pt-2 font-semibold text-black">
+        <li className="flex justify-between gap-12 border-t border-line pt-2 font-semibold text-foreground">
           <span>Total</span>
           <span>{formatCents(order.totalCents)}</span>
         </li>

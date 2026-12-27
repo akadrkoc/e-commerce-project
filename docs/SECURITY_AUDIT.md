@@ -1,6 +1,6 @@
 # Security audit
 
-Date: 2026-12-26. Audited commit: `9dac3c2`. Guide: OWASP ASVS. Fixes are in the working tree on top of that commit.
+Date: 2026-12-26, updated 2026-12-27. Audited commit: `9dac3c2`. Guide: OWASP ASVS. The fixes were merged in pull request #14 (`3368e09`) and are live.
 
 Exploits were run only against a local copy. The public deployment received a few ordinary page requests to read headers and status codes.
 
@@ -12,14 +12,14 @@ Exploits were run only against a local copy. The public deployment received a fe
 | 2 | High | "Order confirmed" without payment; payments never verified or recorded | Fixed and verified |
 | 3 | High | Vulnerable dependencies, including a critical range for Next.js | Fixed and verified, except the Prisma CLI (#13) |
 | 4 | Medium | Payment redirect URLs taken from the `Origin` header | Fixed and verified |
-| 5 | Medium | Database certificate not verified | Fixed; needs `DATABASE_CA_CERT` in production |
+| 5 | Medium | Database certificate not verified | Fixed; whether `DATABASE_CA_CERT` is set in production requires manual verification |
 | 6 | Medium | No rate or body size limits | Fixed and verified |
 | 7 | Medium | Duplicate submissions created separate payments | Fixed and verified |
 | 8 | Medium | No CSP, clickjacking or MIME sniffing protection | Fixed and verified |
 | 9 | Medium | `/products` showed outdated prices until the next deployment | Fixed and verified |
 | 10 | Low | Prices stored as floating point | Fixed and verified |
 | 11 | Low | Shipping address copied into Stripe metadata | Fixed and verified |
-| 12 | Potential | Tables without row level security in Supabase's `public` schema | Fixed locally; exposure in production requires manual verification |
+| 12 | Potential | Tables without row level security in Supabase's `public` schema | Fixed, migration applied in production; whether the REST API was exposed requires manual verification |
 | 13 | Low | Four high-rated advisories in the Prisma CLI | Unresolved, not reachable |
 
 ### 1. Customers could choose their own price
@@ -88,7 +88,7 @@ Supabase serves the `public` schema through a REST API protected by row level se
 
 ## Remaining risks
 
-- Tests use a local fake of the Stripe API. A real test mode payment and webhook have not been run.
+- Automated tests use a local fake of the Stripe API. A successful test mode payment and its webhook were checked once in production (see `QA_REPORT.md`); expired, failed and delayed payments were not.
 - A payment that does not match its order is logged as `payment.mismatch` and left `PENDING`. Somebody has to look at the logs.
 - The rate limit relies on `x-forwarded-for`, which is trustworthy on Vercel but can be spoofed on hosts that do not overwrite it.
 - There is no data retention job for orders.
